@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diet Coke Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --red: #d5152c;
+    --red-dark: #a10f21;
+    --silver: #c9ccd1;
+    --ink: #10131a;
+    --card: #ffffff;
+    --muted: #6b7280;
+    --line: #e7e9ee;
+    --bg1: #f4f5f8;
+    --bg2: #e9ebf0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 600px at 50% -10%, #fff 0%, var(--bg1) 45%, var(--bg2) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 20px 60px;
+  }
+  .app { width: 100%; max-width: 460px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--red); background: #fff; border: 1px solid var(--line);
+    padding: 6px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(16,19,26,.05);
+  }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-top: 14px; }
+  .sub { color: var(--muted); font-size: 15px; margin-top: 4px; }
+
+  .hero {
+    background: linear-gradient(160deg, var(--red) 0%, var(--red-dark) 100%);
+    border-radius: 24px; padding: 30px 24px; color: #fff; text-align: center;
+    box-shadow: 0 18px 40px -14px rgba(213,21,44,.55);
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(300px 120px at 80% 0%, rgba(255,255,255,.25), transparent 70%);
+    pointer-events: none;
+  }
+  .hero .label { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .85; font-weight: 600; }
+  .count { font-size: 76px; font-weight: 800; line-height: 1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .hero .unit { font-size: 14px; opacity: .85; }
+
+  .btn-can {
+    margin-top: 22px; width: 100%; border: 0; cursor: pointer;
+    background: #fff; color: var(--red); font-family: inherit;
+    font-size: 17px; font-weight: 700; padding: 16px; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 8px 20px -6px rgba(0,0,0,.3); transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-can:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -8px rgba(0,0,0,.35); }
+  .btn-can:active { transform: translateY(0) scale(.98); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px; box-shadow: 0 4px 14px rgba(16,19,26,.04);
+  }
+  .stat .k { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 13px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px; margin-top: 18px; box-shadow: 0 4px 14px rgba(16,19,26,.04);
+  }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 16px; }
+
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 110px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%; border-radius: 8px 8px 4px 4px; min-height: 4px;
+    background: linear-gradient(180deg, var(--red), var(--red-dark));
+    transition: height .5s cubic-bezier(.2,.8,.2,1); position: relative;
+  }
+  .bar.today { box-shadow: 0 0 0 3px rgba(213,21,44,.18); }
+  .bar-val { font-size: 11px; font-weight: 700; color: var(--ink); }
+  .bar-day { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+  .recent { list-style: none; display: flex; flex-direction: column; }
+  .recent li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .recent li:first-child { border-top: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); flex: none; }
+  .recent .when { color: var(--ink); font-weight: 500; }
+  .recent .ago { color: var(--muted); margin-left: auto; font-size: 13px; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 8px 0; }
+
+  .undo {
+    margin-top: 14px; width: 100%; background: transparent; border: 1px solid var(--line);
+    color: var(--muted); font-family: inherit; font-size: 14px; font-weight: 600;
+    padding: 12px; border-radius: 12px; cursor: pointer; transition: all .12s ease;
+  }
+  .undo:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+  .undo:disabled { opacity: .4; cursor: not-allowed; }
+
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  .pop { animation: pop .35s ease; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <span class="badge">Diet Coke</span>
+      <h1>Can Tracker</h1>
+      <p class="sub">Every crisp, refreshing can — counted.</p>
+    </header>
+
+    <section class="hero">
+      <div class="label">Today</div>
+      <div class="count" id="todayCount">0</div>
+      <div class="unit">cans logged</div>
+      <button class="btn-can" id="logBtn">🥤 Log a Diet Coke</button>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><div class="k" id="totalCount">0</div><div class="l">All-time cans</div></div>
+      <div class="stat"><div class="k" id="avgCount">0</div><div class="l">Daily avg (7d)</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Last 7 days</h2>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Recent</h2>
+      <ul class="recent" id="recent"></ul>
+      <button class="undo" id="undoBtn">↶ Undo last can</button>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  function timeAgo(iso) {
+    // Server stores UTC ("YYYY-MM-DD HH:MM:SS"); make it explicit for parsing.
+    const then = new Date(iso.replace(" ", "T") + "Z");
+    const secs = Math.max(0, (Date.now() - then.getTime()) / 1000);
+    if (secs < 60) return "just now";
+    if (secs < 3600) return Math.floor(secs / 60) + "m ago";
+    if (secs < 86400) return Math.floor(secs / 3600) + "h ago";
+    return Math.floor(secs / 86400) + "d ago";
+  }
+
+  function fmtTime(iso) {
+    const d = new Date(iso.replace(" ", "T") + "Z");
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  function render(s) {
+    $("todayCount").textContent = s.today;
+    $("totalCount").textContent = s.total;
+
+    const weekTotal = s.week.reduce((a, b) => a + b.n, 0);
+    $("avgCount").textContent = (weekTotal / 7).toFixed(1);
+
+    const max = Math.max(1, ...s.week.map((d) => d.n));
+    $("chart").innerHTML = s.week
+      .map((d, i) => {
+        const isToday = i === s.week.length - 1;
+        const h = (d.n / max) * 100;
+        const day = DAYS[new Date(d.day + "T00:00:00").getDay()];
+        return `<div class="bar-wrap">
+          <div class="bar-val">${d.n}</div>
+          <div class="bar ${isToday ? "today" : ""}" style="height:${h}%"></div>
+          <div class="bar-day">${day}</div>
+        </div>`;
+      })
+      .join("");
+
+    const list = $("recent");
+    if (!s.recent.length) {
+      list.innerHTML = '<li class="empty">No cans logged yet. Crack one open! 🥤</li>';
+    } else {
+      list.innerHTML = s.recent
+        .map(
+          (r) => `<li>
+            <span class="dot"></span>
+            <span class="when">${fmtTime(r.ts)}</span>
+            <span class="ago">${timeAgo(r.ts)}</span>
+          </li>`,
+        )
+        .join("");
+    }
+    $("undoBtn").disabled = !s.recent.length;
+  }
+
+  async function api(method) {
+    const res = await fetch("/api/log", { method });
+    return res.json();
+  }
+
+  async function load() {
+    const res = await fetch("/api/stats");
+    render(await res.json());
+  }
+
+  $("logBtn").addEventListener("click", async () => {
+    const c = $("todayCount");
+    c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+    render(await api("POST"));
+  });
+
+  $("undoBtn").addEventListener("click", async () => {
+    render(await api("DELETE"));
+  });
+
+  load();
+</script>
+</body>
+</html>
